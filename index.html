@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CityLens • العين | Al Ain</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153c37;--paper:#fbf8ef;--rust:#a2492f;--line:#d8dace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Arial,sans-serif}
+:lang(ar){font-family:Tahoma,"Noto Sans Arabic",Arial,sans-serif}
+button,a{touch-action:manipulation;color:inherit;cursor:pointer}
+button{cursor:pointer;border:0;background:none;padding:0;font:inherit}
+button:hover,a:hover{opacity:.78}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #e28446;outline-offset:-3px}
+[hidden]{display:none!important}
+header,.row,nav,.controls,.logo,.tool,.badge,.step,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:12px;padding:0 5vw}
+header{min-height:76px}
+.logo{direction:ltr;gap:10px;font:700 27px Arial;letter-spacing:-1.2px}
+.row{gap:20px}.tool,.badge,.step{gap:8px;font-size:14px;font-weight:bold}
+.tool{border:1px solid var(--line);padding:8px 15px;border-radius:30px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.logo svg{height:39px;width:39px}
+#lang{font:600 14px Arial}
+.stage{position:relative;overflow:hidden;background:#8cb7b3;height:clamp(360px,calc(100svh - 330px),780px)}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.badge,.controls,#hot{position:absolute;border-radius:40px}
+.badge{top:22px;inset-inline-start:5vw;background:#fbf8eff0;color:var(--ink);padding:7px 16px;font-size:13px}
+.controls{direction:ltr;bottom:22px;left:5vw;background:var(--paper);box-shadow:0 2px 15px #5e341522;padding:3px}
+.controls button,#close{width:41px;height:41px;display:grid;place-items:center}
+.controls button+button{border-left:1px solid var(--line)}
+.controls button:disabled{opacity:.35;cursor:default}
+#hot{transform:translate(-50%,-50%);background:var(--ink);border:2px solid #fff;border-radius:50%;color:white;font:24px Arial;width:38px;height:38px;box-shadow:0 0 0 8px #fffc}
+.hint{position:absolute;bottom:22px;right:5vw;padding:7px 15px;border-radius:34px;background:#153c37e6;color:#fff;font-size:13px;pointer-events:none}
+main{margin:0 5vw}
+nav{gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step{border-radius:34px;padding:9px 17px;line-height:1.6}
+.step b{font:12px monospace;opacity:.8}
+.step[aria-pressed=true]{background:var(--ink);color:white}
+#photo{margin-inline-start:auto}
+section{display:grid;grid-template-columns:30% 1fr auto;align-items:center;gap:4vw;padding:24px 0}
+small{font-size:13px;color:var(--rust);font-weight:bold}
+h1{font:bold clamp(31px,3.4vw,55px)/1.2 Georgia;margin:4px 0}
+:lang(ar) h1{font:700 clamp(28px,3vw,48px)/1.45 Tahoma,"Noto Sans Arabic",Arial}
+p{margin:0;line-height:1.85;font-size:clamp(15px,1.18vw,18px);max-width:70ch}
+#links{display:flex;gap:10px;flex-wrap:wrap;flex-direction:column}
+@media(max-width:820px){#links{flex-direction:row;gap:20px}}
+a{font-weight:bold;font-size:14px;text-underline-offset:5px}
+footer{font-size:12px;color:#52665e;min-height:42px;border-top:1px solid var(--line)}
+dialog{color:inherit;background:var(--paper);border:0;border-radius:18px;max-width:min(92vw,510px);padding:26px;width:100%}
+dialog::backdrop{background:#0b2f2da6}
+dialog h2{margin:8px 0}dialog .row{justify-content:space-between}
+#close{border-radius:50%;background:#eae6db;font:24px Arial}
+dialog p{margin-bottom:20px}
+.route{display:flex;justify-content:space-between;width:100%;align-items:center;border-top:1px solid var(--line);padding:14px 0;text-align:start;gap:12px}
+.route strong{flex:1}
+.route i{font:13px monospace;color:var(--rust)}
+@media(max-width:820px){
+header{min-height:65px}.row{gap:12px}.logo{font-size:22px;gap:5px}.logo svg{width:31px}
+.stage{height:48svh;min-height:315px;max-height:510px}
+section{grid-template-columns:1fr;gap:11px;padding:16px 0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 0}
+.step{justify-content:center;font-size:13px;padding:8px 2px;border-radius:12px;flex-direction:column;gap:0}
+#photo{grid-column:1/-1;margin:4px auto 0;padding:4px 12px;font-size:12px}
+.tool{padding:6px 11px}.badge{top:14px;font-size:12px}
+.hint{font-size:11px;bottom:14px;padding:7px 9px}
+.controls{bottom:14px}.controls button{width:34px;height:34px}
+footer{font-size:11px}.controls svg{width:17px}
+}
+@media(max-width:375px){.hint{display:none}.step{font-size:11px}.tool{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" lang="en"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="25" cy="13" r="4" fill="#cc6a45" stroke="none"/><path d="M3 23L11 19V13H15V16H19V24L28 20L37 23M6 30L19 24L33 32M15 37L22 30L29 35" stroke-width="2.2"/></svg>CityLens</div>
+<div class="row"><button class="tool" id="guide"><svg viewBox="0 0 24 24"><path d="M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21ZM9 3V18M15 6V21"/></svg><span id="tourLabel"></span></button><button id="lang"></button></div>
+</header>
+<div class="stage">
+<canvas id="pano" tabindex="0"></canvas>
+<div class="badge" id="status"></div>
+<button id="hot">+</button>
+<div class="controls">
+<button id="left"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+<button id="right"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
+<button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button>
+<button id="plus"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5 17M4 4V10H10"/></svg></button>
+</div>
+<div class="hint" id="hint"></div>
+</div>
+<main>
+<nav><button class="step"></button><button class="step"></button><button class="step"></button>
+<button class="tool" id="photo"><svg viewBox="0 0 24 24"><path d="M3 6H8L10 3H14L16 6H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg><span id="photoLabel"></span></button>
+<input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp"></nav>
+<section aria-live="polite"><div><small id="category"></small><h1 id="title"></h1></div><p id="desc"></p><div id="links"><a id="source" target="_blank" rel="noopener noreferrer"></a><a id="map" target="_blank" rel="noopener noreferrer"></a></div></section>
+</main>
+<footer><span id="credit"></span><span dir="ltr">CityLens &nbsp; / &nbsp; 0.1</span></footer>
+<dialog id="panel"><div class="row"><small id="kicker"></small><button id="close">×</button></div><h2 id="panelTitle"></h2><p id="detail"></p><div id="routes"></div><a id="external" target="_blank" rel="noopener noreferrer"></a></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const places=[
+{title:['قلعة الجاهلي','Al Jahili Fort'],type:['عمارة دفاعية','Fortifications'],
+text:['بُنيت قلعة الجاهلي في تسعينيات القرن التاسع عشر بأمر من الشيخ زايد بن خليفة آل نهيان. تأمّل كيف يتدرّج البرج الدائري كلما ارتفع فوق السور.','Sheikh Zayed bin Khalifa Al Nahyan commissioned the fort in the 1890s. Follow the outline of the round tower as each tier narrows above the wall.'],
+focus:['البرج الدائري','The round tower'],note:['ابدأ من قاعدة البرج وتتبع حافته إلى أعلى. تتراجع كل طبقة عن حافة الطبقة التي تحتها، فتظهر حلقات من الضوء والظل على سطحه.','Trace the edge of the tower from the base up. Each tier steps back from the one below, leaving a narrow ring of light against the shadow.'],
+url:'culture/heritage/al-jahili-fort',point:[-218,390]},
+{title:['واحة العين','Al Ain Oasis'],type:['المياه والزراعة','Water and cultivation'],
+text:['بين صفوف النخيل تجري المياه في قنوات الأفلاج. تضم واحة العين نحو ١٤٧ ألف نخلة، وتكشف مسارات المياه كيف تتصل البساتين ببعضها.','Water flows through a network of falaj irrigation channels between the palms. Around 147,000 date palms grow in Al Ain Oasis.'],
+focus:['مجرى الفلج','The falaj channel'],note:['اتبع مجرى الماء من مقدمة الرسم حتى يضيق بين النخيل. يوضّح هذا المشهد كيف تصل المياه عبر قناة مفتوحة إلى مناطق الزراعة.','Follow the water from the foreground to the narrow channel among the palms. This illustration shows how an open channel brings water to a cultivated plot.'],
+url:'nature-and-wildlife/natural-wonders/al-ain-oasis',point:[0,605]},
+{title:['قصر المويجعي','Qasr Al Muwaiji'],type:['عمارة سكنية محصّنة','Fortified residence'],
+text:['شُيّد قصر المويجعي في أوائل القرن العشرين، وكان مسكنًا ومجلسًا لأسرة آل نهيان. يجمع المبنى بين الجدران الطينية وأبراج الزوايا.','Built in the early 1900s, Qasr Al Muwaiji served as a residence and meeting place for the Al Nahyan family. Mudbrick walls join the corner towers.'],
+focus:['أبراج الزوايا','Corner towers'],note:['قارن ارتفاع البرج بارتفاع السور الممتد بجانبه. تبرز كتلة البرج عن خط الواجهة، ويمكنك ملاحظة ذلك من الظل الذي ترسمه على الجدار.','Compare the tower with the long wall alongside it. The shadow on the wall makes the projection of the tower beyond the façade easier to see.'],
+url:'culture/heritage/qasr-al-muwaiji/',point:[226,371]}
+];
+// One continuous cylindrical illustration. All distances are drawing units.
+const W=5400,H=900,strip=document.createElement('canvas');
+strip.width=W;strip.height=H;
+const g=strip.getContext('2d');
+let seed=490;
+const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+function fill(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function poly(c,...pts){g.fillStyle=c;g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fill()}
+function oval(c,x,y,w,h){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill()}
+function fade(x,y,u,v,...cs){const a=g.createLinearGradient(x,y,u,v);cs.forEach((c,i)=>a.addColorStop(i/(cs.length-1),c));return a}
+function palm(x,y,size,light=0){
+ g.save();g.translate(x,y);g.scale(size,size);g.rotate((rnd()-.5)*.18);
+ const pal=[['#193e39','#2d5542','#52774d','#8f964e'],['#40654b','#557956','#849353','#b0ad61'],['#829073','#91996d','#a1a667','#c2b178']][light];
+ oval('#56352239',-32,1,74,6);
+ poly('#653e2c',-13,0,-5,-252,6,-252,12,0);
+ for(let y=-8;y>-250;y-=8)poly('#b37b49',-9,y-7,8,y-2,10,y+5,-7,y-3);
+ g.translate(0,-245);
+ for(let k=0;k<26;k++){
+  g.save();g.scale(k%2?1:-1,1);g.rotate(.8-k*.084+rnd()*.16);
+  const length=84+52*rnd(),bend=48+45*rnd(),col=pal[Math.min(3,Math.floor((k+4*rnd())/8))];
+  let px=0,py=0;
+  for(let j=1;j<=34;j++){
+   const t=j/34,u=length*t,v=bend*t*t-46*t,b=(1-t)*23+4;
+   poly(col,px,py-2,u+1,v-1,u,v+1,px,py+1);
+   poly(col,px,py-1,u+2,v,u+b*(rnd()+.3),v+b*(1.35+rnd()*.65));
+   poly(col,px,py,u,v+1,u+b*.71,v-b*.7);
+   px=u;py=v;
+  }g.restore();
+ }
+ g.restore();
+}
+function wall(x,y,w,h){
+ fill(fade(x,y,x,y+h,'#f4c585','#c87b46'),x,y,w,h);
+ fill('#ffe1a6',x,y,w,5);
+ const count=Math.round(w/31);
+ for(let i=0;i<count;i++){
+  const u=x+(i+.5)*w/count;
+  poly('#eab476',u-10,y+1,u-7,y-18,u,y-22,u+8,y-18,u+10,y+1);
+  poly('#9c5736',u-10,y,u-7,y-18,u-4,y-19,u-6,y);
+  if(i%2)fill('#67402e',u-2,y+22,4,14);
+ }
+ for(let i=0;i<w*h/160;i++)fill(rnd()>.5?'#a14f2730':'#fff6b946',x+w*rnd(),y+h*rnd(),rnd()*6,2);
+}
+function tower(cx,b,w,h){
+ const x=cx-w/2,y=b-h;
+ poly('#703a25',x-55,b-16,x-46,y+10,x,y,x,b);
+ wall(x,y,w,h);
+ fill(fade(x,y,x+w,y,'#ae603c','#f5c58a'),x,y+7,w,h-7);
+ for(let i=0;i<(w<80?1:4);i++){let a=x+(w<80 ? .5 : (.15+i*.235))*w;fill('#763d29',a-6,y+46,13,29);fill('#452a22',a-6,y+46,10,25);fill('#e9a568',a-6,y+71,13,4)}
+ fill('#8d472e',x,y+26,w,4);
+ for(let i=0;i<9;i++)fill('#563024',x+i*w/9+3,y+19,6,6);
+}
+function roundTower(x,b,w,h){
+ const y=b-h;
+ let c=fade(x-w,y,x+w,y,'#75402d','#a35432','#cd7846','#efae6c','#f6c687');
+ poly(c,x-w,b,x-w*.92,y,x+w*.92,y,x+w,b);
+ for(let i=0;i<16;i++){
+  let a=(i+.5)*Math.PI/16,s=Math.sin(a),u=x-Math.cos(a)*w*.91,r=(w/22+3)*s;
+  poly(c,u-r,y+1,u-r*.8,y-15,u,y-19,u+r*.8,y-15,u+r,y+1);
+  if(i%2===0) fill('#542d23',u,y+h*.38,2+s*3,15);
+ }
+ fill('#6d35277a',x-w*.93,y+6,w*1.86,5);
+ for(let i=0;i<420;i++)fill('#692b191a',x+(rnd()-.5)*w*1.82,y+rnd()*h,4,1.7);
+}
+function gate(x,b,w,h){
+ const y=b-h;
+ fill('#703922',x-w/2-10,y-11,w+20,h+11);fill('#492920',x-w/2,y,w,h);
+ for(let i=0;i<12;i++){const a=x-w/2+i*w/12;fill(i<6?'#623624':'#7b4429',a+1,y+3,w/12-2,h-3);for(let j=1;j<6;j++)oval('#351f18',a+4,y+j*h/6,1.6,1.6)}
+ fill('#492218',x-2,y,4,h);fill('#3a2118',x-w*.65,y-16,w*1.3,7);
+}
+function art(){
+ fill(fade(0,0,0,570,'#438b99','#8fc2c0','#fce1af'),0,0,W,H);
+ for(let x of [1250,2620,4260]){
+  let glow=g.createRadialGradient(x,236,25,x,236,300);glow.addColorStop(0,'#fff4bdbb');glow.addColorStop(1,'#ffecac00');
+  oval(glow,x,236,300,300);oval('#fff4cb',x,236,73,73);
+ }
+ for(let i=0;i<88;i++){const x=rnd()*W,y=rnd()*330+30;oval('#fff3cd33',x,y,30+rnd()*140,rnd()*4)}
+ for(let i=0;i<3;i++){
+  const color=['#b9b29a','#b88f73','#936c58'][i];
+  const peak=x=>380+i*61+Math.sin(x/W*2*Math.PI*6+i)*54+32*Math.cos(x/W*2*Math.PI*13)+24*Math.sin(x/W*2*Math.PI*29);
+  let y=peak(0);
+  for(let x=0;x<W;x+=18){
+   const v=peak(x+18)+(x===W-18?0:rnd()*17);
+   poly(color,x-1,y,x+18,v,x+18,580,x-1,580);
+   if(v<y)poly('#ffe0a736',x,y,x+18,v,x-32,Math.min(575,y+95));
+   y=v;
+  }
+ }
+ fill(fade(0,540,0,H,'#cf905c','#edc488','#e0aa69'),0,540,W,360);
+ for(let i=0;i<2400;i++)fill('#8a4b2927',rnd()*W,548+rnd()*352,1+rnd()*24,1+rnd()*2);
+ for(let i=0;i<195;i++)palm(62+rnd()*(W-124),548+rnd()*10,.14+rnd()*.25,2);
+ for(let i=0;i<7;i++){let x=955+rnd()*162,y=160+rnd()*78;poly('#3d5650',x-13,y-6,x-4,y-5,x,y,x+8,y-7,x+14,y-7,x,y+4)}
+ for(let base of [900,2700,4500]){
+  g.save();g.translate(base,0);
+  for(let i=0;i<18;i++)palm(-690+rnd()*1380,562,.35+rnd()*.55,1);
+  if(base===2700){
+   for(let i=0;i<34;i++)palm((i%2===0?1:-1)*(42+rnd()*560),565+rnd()*80,.42+rnd()*.96,i%2);
+   for(let d of [-1,1]){
+    g.save();g.scale(d,1);
+    poly('#915537',58,512,810,427,810,782,58,642);
+    poly('#e3a366',58,512,810,427,810,457,58,520);
+    poly('#734126',58,642,810,782,810,815);
+    g.restore();
+   }
+   poly('#9b6543',-16,553,16,553,210,900,-240,900);
+   poly('#f2d398',-13,553,13,553,185,900,-212,900);
+   poly(fade(0,550,0,870,'#437b70','#76b1ab','#317879'),-8,553,8,553,133,900,-154,900);
+   for(let j=0;j<235;j++){let t=rnd();fill('#f8f1bb86',(rnd()-.6)*t*216,562+328*t,4+t*rnd()*47,1.5)}
+  }else{
+   poly('#9255396b',-725,596,492,596,274,671,-1025,671);
+   wall(-685,455,1390,142);
+   if(base===900){
+    wall(25,360,229,240);tower(46,600,58,235);tower(244,600,58,235);
+    gate(145,600,87,126);
+    for(let j=0;j<4;j++)roundTower(-218,616-j*94,154-29*j,98);
+    poly('#83432972',-372,616,-112,616,-389,671,-772,671);
+   }else{
+    tower(-327,602,146,266);tower(242,607,174,332);
+    wall(-156,390,234,212);gate(-39,602,106,135);
+    poly('#783c2870',155,606,328,606,105,660,-140,660);
+   }
+  }
+  for(let d of [-1,1]){
+   if(base!==2700)palm(d*564,624,1.2,1);palm(d*705,base===2700?780:722,1.68);palm(d*810,770,1.13);
+   if(base===2700)palm(d*332,759,1.63);
+   for(let i=0;i<68;i++){
+    let x=d*(430+455*rnd()),y=710+155*rnd();
+    if(base===2700||Math.abs(x)>595){
+     for(let k=0;k<15;k++)poly(['#2d543c','#758044','#485d35'][i%3],x-5,y,x+(rnd()-.5)*122,y-20-rnd()*80,x+8,y);
+    }
+   }
+  }
+  g.restore();
+ }
+ for(let i=0;i<145000;i++)fill(i%2?'#6536140c':'#fffbd216',rnd()*W,rnd()*H,1+rnd()*2,1.5);
+}
+const canvas=$('pano'),ctx=canvas.getContext('2d'),steps=[...document.querySelectorAll('.step')];
+const at=i=>900+1800*i;
+let lang=0,idx=0,cx=at(0),cy=450,zoom=1,picture=null,scale=1,drag=null;
+const tr=(ar,en)=>lang?en:ar;
+const img=()=>picture||strip;
+function setText(id,text){$(id).textContent=text}
+function render(){
+ const iw=img().width, ih=img().height;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ }
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ scale=zoom*(picture?Math.max(h/ih,w/(iw*.44)):Math.max(h/H,w/1860));
+ cx=(cx%iw+iw)%iw;
+ const half=h/(scale*2);
+ cy=Math.min(ih-half,Math.max(half,cy));
+ let left=w/2-cx*scale,top=h/2-cy*scale;
+ if(left>0)left-=iw*scale;
+ for(let x=left;x<w;x+=iw*scale)ctx.drawImage(img(),x,top,iw*scale+.5,ih*scale);
+ if(!picture){
+  let n=Math.floor(cx/1800)%3;
+  if(n!==idx){idx=n;labels()}
+  const [ox,oy]=places[idx].point, x=w/2+(at(idx)+ox-cx)*scale,y=top+oy*scale;
+  $('hot').style.left=x+'px';$('hot').style.top=y+'px';
+  $('hot').hidden=x<24||y<70||x>w-24||y>h-65;
+ }else $('hot').hidden=true;
+ $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=3;
+}
+function labels(){
+ const p=places[idx];
+ document.documentElement.lang=lang?'en':'ar';document.documentElement.dir=lang?'ltr':'rtl';
+ setText('lang',tr('English','العربية'));
+ setText('tourLabel',tr('دليل الجولة','Tour guide'));
+ setText('status',picture?tr('معاينة محلية','Local preview'):tr('العين، الإمارات   ·   رسم بانورامي','Al Ain, UAE   ·   Illustrated panorama'));
+ setText('hint',tr('اسحب لاستكشاف المشهد','Drag to explore'));
+ setText('credit',tr('نموذج تجريبي  ·  الرسوم تخيّلية وليست توثيقًا ميدانيًا','Prototype  ·  Concept illustrations, not field records'));
+ setText('photoLabel',picture?tr('العودة للجولة','Back to tour'):tr('جرّب صورة 360° من جهازك','Try a local 360° photo'));
+ setText('category',picture?tr('صورة شخصية','Personal photo'):p.type[lang]);
+ setText('title',picture?tr('بانوراما محلية','Local panorama'):p.title[lang]);
+ setText('desc',picture?tr('الصورة معروضة على جهازك فقط. اسحب أفقيًا للدوران أو رأسيًا لتغيير مستوى النظر.','Your photo stays on this device. Drag horizontally to look around or vertically to change the viewing height.'):p.text[lang]);
+ $('links').hidden=!!picture;
+ $('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.title[1]+', Al Ain, UAE');
+ setText('map',tr('عرض على الخريطة ↗','View on map ↗'));
+ $('source').href='https://visitabudhabi.ae/en/things-to-do/'+p.url;
+ setText('source',tr('دليل أبوظبي السياحي ↗','Official visitor guide ↗'));
+ steps.forEach((s,i)=>{s.innerHTML='<b>0'+(i+1)+'</b>'+places[i].title[lang];s.setAttribute('aria-pressed',String(!picture&&idx===i))});
+ const tips={left:['يسار','Pan left'],right:['يمين','Pan right'],plus:['تكبير','Zoom in'],minus:['تصغير','Zoom out'],reset:['إعادة ضبط','Reset'],close:['إغلاق','Close'],hot:p.focus,pano:['بانوراما تفاعلية، استخدم الأسهم للتحريك','Interactive panorama, use arrow keys to move']};
+ for(let key in tips){$(key).setAttribute('aria-label',tips[key][lang]);$(key).title=tips[key][lang]}
+}
+function home(){zoom=1;cx=picture?picture.width/2:at(idx);cy=img().height/2;render()}
+function choose(i){picture=null;idx=i;labels();home()}
+function move(dx,dy=0){cx+=dx/scale;cy+=dy/scale;render()}
+function magnify(f){zoom=Math.max(1,Math.min(3,zoom*f));render()}
+steps.forEach((s,i)=>s.onclick=()=>choose(i));
+$('lang').onclick=()=>{lang=1-lang;labels();render()};
+$('left').onclick=()=>move(-canvas.clientWidth*.25);
+$('right').onclick=()=>move(canvas.clientWidth*.25);
+$('plus').onclick=()=>magnify(1.25);
+$('minus').onclick=()=>magnify(.8);
+$('reset').onclick=home;
+canvas.onpointerdown=e=>{
+ if(drag||e.button!==0)return;
+ canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+};
+canvas.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ move(drag.x-e.clientX,drag.y-e.clientY);drag.x=e.clientX;drag.y=e.clientY;
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{
+ const actions={ArrowRight:()=>move(80),ArrowLeft:()=>move(-80),ArrowUp:()=>move(0,-55),ArrowDown:()=>move(0,55),'+':()=>magnify(1.25),'-':()=>magnify(.8),Home:home};
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
+};
+function openPanel(kind){
+ const p=places[idx],tour=kind==='guide',info=kind==='focus';
+ setText('kicker',info?p.title[lang]:'CityLens');
+ setText('panelTitle',tour?tr('محطات العين','Al Ain stops'):info?p.focus[lang]:tr('اختيار بانوراما','Choose a panorama'));
+ setText('detail',tour?tr('اختار محطة للانتقال إليها. ترتيب المشاهد فني ولا يعكس المسافات أو الاتجاهات الفعلية.','Select a stop. The sequence is illustrative and does not represent real distances or directions.'):info?p.note[lang]:tr('اختر صورة بانورامية كاملة بنسبة ٢ إلى ١ بصيغة JPG أو PNG أو WebP، بحجم لا يتجاوز ٢٥ ميجابايت. تتم المعاينة محليًا.','Use a 2:1 panorama in JPG, PNG or WebP format, up to 25 MB. The preview stays on your device.'));
+ $('external').hidden=!info;$('external').href=$('source').href;$('external').textContent=$('source').textContent;
+ $('routes').replaceChildren();
+ if(tour)places.forEach((place,i)=>{
+  const b=document.createElement('button');
+  b.className='route';b.innerHTML='<i>0'+(i+1)+'</i><strong>'+place.title[lang]+'</strong>'+place.type[lang];
+  b.onclick=()=>{$('panel').close();choose(i)};$('routes').append(b);
+ });
+ $('panel').showModal();
+}
+$('close').onclick=()=>$('panel').close();
+$('guide').onclick=()=>openPanel('guide');$('hot').onclick=()=>openPanel('focus');
+$('photo').onclick=()=>picture?choose(idx):$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const url=URL.createObjectURL(f);
+ try{
+  if(f.size>25e6||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error();
+  const a=new Image();a.src=url;await a.decode();
+  if(a.naturalWidth<2||Math.abs(a.naturalWidth/a.naturalHeight-2)>.04)throw Error();
+  const buffer=document.createElement('canvas');
+  buffer.width=Math.min(6144,a.naturalWidth);buffer.height=Math.round(buffer.width/2);
+  buffer.getContext('2d').drawImage(a,0,0,buffer.width,buffer.height);
+  picture=buffer;labels();home();
+ }catch{openPanel('error')}finally{URL.revokeObjectURL(url)}
+};
+art();choose(0);new ResizeObserver(render).observe(canvas);
+</script>
+</body>
+</html>
